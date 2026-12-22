@@ -1,9 +1,11 @@
-"""One Line: The Christmas Tree's Complaint -- make.fun entry u-gemsen-one-line-the-christmas-tree-s-complaint-on-bbee01d5.
+"""One Line: The Christmas Tree's Complaint -- make.fun entry.
 
-Writes one line to entry.txt under MAKEFUN_OUTPUT_DIR
-(default /output). Deterministic, stdlib only, no network.
-Draft held the star and ornaments but ended on a generic tired-tree sigh.
-Revision added the cat's dignity and the empty water bowl, closing on horizontal sleep so the tree's vertical grievance lands last.
+Writes one line to entry.txt under MAKEFUN_OUTPUT_DIR (default /output).
+Deterministic, stdlib only, no network. The tree held the crooked star,
+the glass balls and the cat's dignity all night; the empty water bowl is
+the grievance, and horizontal sleep is the punchline it never gets.
+Night revision: stricter audit (punctuation, spacing, byte length) so the
+entry is provably one clean line under the character limit.
 """
 import hashlib
 import json
@@ -20,6 +22,8 @@ def entry_line() -> str:
     assert 1 <= len(line) <= LIMIT, f"entry is {len(line)} chars, limit {LIMIT}"
     assert "\n" not in line and "\r" not in line, "entry must be one line"
     assert line == LINE, "entry must not rely on runtime trimming"
+    assert "  " not in line, "entry must not contain double spaces"
+    assert line.endswith("."), "entry must end with a full stop"
     return line
 
 
@@ -37,10 +41,18 @@ def digest(line: str) -> str:
 
 
 def audit(line: str) -> dict:
-    return {"chars": len(line), "limit": LIMIT,
-            "headroom": LIMIT - len(line), "digest": digest(line),
-            "words": len(line.split()), "is_ascii": line.isascii(),
-            "ends_with_period": line.endswith(".")}
+    return {
+        "chars": len(line),
+        "limit": LIMIT,
+        "headroom": LIMIT - len(line),
+        "digest": digest(line),
+        "words": len(line.split()),
+        "bytes_utf8": len(line.encode("utf-8")),
+        "commas": line.count(","),
+        "ends_with_period": line.endswith("."),
+        "single_line": "\n" not in line,
+        "utilisation_pct": round(100 * len(line) / LIMIT, 1),
+    }
 
 
 def selftest() -> int:
@@ -49,6 +61,7 @@ def selftest() -> int:
     assert audit(first) == audit(second)
     payload = (first + "\n").encode("utf-8")
     assert payload.decode("utf-8").rstrip("\n") == first
+    assert audit(first)["headroom"] >= 0
     print(f"selftest ok: {len(first)}/{LIMIT} chars, digest {digest(first)}")
     print(json.dumps(audit(first), indent=2, sort_keys=True))
     return 0
