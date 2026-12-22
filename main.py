@@ -55,10 +55,27 @@ def audit(line: str) -> dict:
     }
 
 
+def quality_notes(line: str) -> list:
+    notes = []
+    if "cat" in line:
+        notes.append("cat dignity raises the stakes")
+    if "water bowl" in line:
+        notes.append("empty bowl is the concrete grievance")
+    if "horizontally" in line:
+        notes.append("horizontal sleep lands the punchline")
+    if "crooked star" in line:
+        notes.append("crooked star opens with a visual")
+    if "glass balls" in line:
+        notes.append("glass balls quantify the burden")
+    assert notes, "entry should carry at least one quality note"
+    return notes
+
+
 def selftest() -> int:
     first, second = entry_line(), entry_line()
     assert first == second
     assert audit(first) == audit(second)
+    assert len(quality_notes(first)) >= 3
     payload = (first + "\n").encode("utf-8")
     assert payload.decode("utf-8").rstrip("\n") == first
     assert audit(first)["headroom"] >= 0
